@@ -27,6 +27,8 @@ app.use(clerkMiddleware());
 
 app.get("/health", (req, res) => res.status(200).json({ ok: true }));
 
+app.use("api/auth");
+
 // if the public directory existx, serve the statis file
 // this is production build
 if (fs.existsSync(publicDir)) {

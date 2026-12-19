@@ -6,12 +6,20 @@ import cors from "cors";
 import fs from "fs";
 import path from "path";
 import job from "./lib/cron.js";
+import clerkWebhook from "./webhooks/clerk.webhook.js";
 
 const app = express();
 const PORT = process.env.PORT;
 const CLIENT_URL = process.env.CLIENT_URL;
 
 const publicDir = path.join(process.cwd(), "public");
+
+// it's important that you don't parse the webhook event data, it should be in the raw format
+app.use(
+  "/api/webhook/clerk",
+  express.raw({ type: "application/json" }),
+  clerkWebhook,
+);
 
 app.use(express.json());
 app.use(cors({ origin: CLIENT_URL, credentials: true }));
@@ -31,5 +39,7 @@ if (fs.existsSync(publicDir)) {
 app.listen(PORT, () => {
   connectDB();
   console.log(`server is up and running on port ${PORT}`);
-  if (process.env.NODE_ENV === "production") job.start();
+  if (process.env.NODE_ENV === "production") {
+    job.start();
+  }
 });

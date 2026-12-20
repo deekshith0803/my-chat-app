@@ -5,12 +5,14 @@ export const protectRoute = async (req, res, next) => {
   try {
     const { userId } = getAuth(req);
     if (!userId) {
-      res.status(401).json({ message: "Unaauthorised" });
+      return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const user = User.findOne({ clerkId: userId });
+    const user = await User.findOne({ clerkId: userId });
     if (!user) {
-      res.status(404).json({ message: "User profilr is not synced yet" });
+      return res
+        .status(404)
+        .json({ message: "User profile is not synced yet" });
     }
 
     req.user = user;

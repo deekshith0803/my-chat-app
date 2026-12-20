@@ -1,9 +1,23 @@
 import ImageKit, { toFile } from "@imagekit/nodejs";
 
-const imagekit = new ImageKit({ privateKey: process.env.IMAGEKIT_PRIVAT_KEY });
+const getPrivateKey = () =>
+  process.env.IMAGEKIT_PRIVATE_KEY || process.env.IMAGEKIT_PRIVAT_KEY;
+
+let imagekitClient = null;
+
+function getImageKitClient() {
+  const privateKey = getPrivateKey();
+  if (!privateKey) {
+    throw new Error("IMAGEKIT_PRIVATE_KEY is not configured");
+  }
+  if (!imagekitClient) {
+    imagekitClient = new ImageKit({ privateKey });
+  }
+  return imagekitClient;
+}
 
 const hasImageKitConfig = () => {
-  return Boolean(process.env.IMAGEKIT_PRIVAT_KEY);
+  return Boolean(getPrivateKey());
 };
 
 // originalName= "My Photo (1).png"
@@ -21,7 +35,7 @@ function createFileName(originalName = "upload") {
 async function uploadChatMedia(file) {
   const fileName = createFileName(file.originalname);
 
-  const result = await imagekit.files.upload({
+  const result = await getImageKitClient().files.upload({
     file: await toFile(file.buffer, fileName, { type: file.mimetype }),
     fileName,
     folder: "/chat",

@@ -1,11 +1,11 @@
 import { hasImageKitConfig, uploadChatMedia } from "../lib/imagekit.js";
-import { io } from "../lib/socket.js";
+import { getReceiverSocketId, io } from "../lib/socket.js";
 import Message from "../models/message.model.js";
 import User from "../models/user.model.js";
 
 export const getUserForSidebar = async (req, res) => {
   try {
-    const loggedInUserId = req.user;
+    const loggedInUserId = req.user._id;
     const filteredUsers = await User.find({
       _id: { $ne: loggedInUserId },
     }).select("-clerkId");
@@ -92,14 +92,16 @@ export const sendMessage = async (req, res) => {
     let imageUrl;
     let videoUrl;
 
-    if (!hasImageKitConfig) {
-      return res
-        .status(500)
-        .json({ message: "Media upload is not configured" });
+    if (req.file) {
+      if (!hasImageKitConfig()) {
+        return res
+          .status(500)
+          .json({ message: "Media upload is not configured" });
+      }
+      const url = await uploadChatMedia(req.file);
+      if (req.file.mimetype.startsWith("video/")) videoUrl = url;
+      else imageUrl = url;
     }
-    const url = await uploadChatMedia(req.file);
-    if (req.file.mimetype.startsWith("video/")) videoUrl = url;
-    else imageUrl = url;
 
     const newMessage = new Message({
       senderId,

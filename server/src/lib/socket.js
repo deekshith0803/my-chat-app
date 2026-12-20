@@ -10,7 +10,7 @@ const allowedOrigin = process.env.CLIENT_URL;
 const io = new Server(server, { cors: { origin: [allowedOrigin] } });
 
 const getReceiverSocketId = (userId) => {
-  return userSocketMap(userId);
+  return userSocketMap[userId];
 };
 
 // online users map = { userId: socketId }
@@ -26,7 +26,7 @@ io.on("connection", (socket) => {
 
   // socket.on is used to listen for events
   socket.on("disconnect", () => {
-    if (userId) delete userSocketMap(userId);
+    if (userId) delete userSocketMap[userId];
     io.emit("getOnlineUser", Object.keys(userSocketMap));
   });
 });

@@ -4,11 +4,12 @@ import { WallpaperProvider } from "./context/WallpaperContext.jsx";
 import ChatPage from "./pages/ChatPage";
 import AuthPage from "./pages/AuthPage";
 import { useAuth } from "@clerk/react";
+import PageLoader from "./components/PageLoader.jsx";
 
 function App() {
   const { isSignedIn, isLoaded } = useAuth();
 
-  if (!isLoaded) return <h1>loading....</h1>;
+  if (!isLoaded) return <PageLoader />;
 
   return (
     <ThemeProvider>

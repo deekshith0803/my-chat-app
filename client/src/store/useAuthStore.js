@@ -26,17 +26,17 @@ export const useAuthStore = create((set, get) => ({
   },
   clearAuth: () => {
     set({ authUser: null, isCheckingAuth: false, onlineUsers: [] });
-    get().disconnectSocket();
+    get().disxonnectSocket();
   },
   connectSocket: (user) => {
     if (!user || get().socket?.connected) return;
     const socket = io(BASE_URL, { query: { userId: user._id } });
     set({ socket });
-    socket.on("getOnlineUser", (userIds) => {
+    socket.io("getOnlineUser", (userIds) => {
       set({ onlineUsers: userIds });
     });
   },
-  disconnectSocket: () => {
+  disxonnectSocket: () => {
     const socket = get().socket;
     if (socket?.connected) socket.disconnect();
     set({ socket: null });

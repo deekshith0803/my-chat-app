@@ -5,7 +5,7 @@
 FROM node:22-bookworm-slim AS client-build
 WORKDIR /app/client
 COPY client/package.json client/package-lock.json ./
-RUN npm install --no-audit --no-fund --legacy-peer-deps
+RUN npm install --no-audit --no-fund
 COPY client/ ./
 # Empty = browser calls /api on the same host as the page.
 ENV VITE_API_URL=

@@ -13,7 +13,7 @@ const router = express.Router();
 router.use(protectRoute);
 
 router.get("/users", getUserForSidebar);
-router.get("/conversation", getConversationForSidebar);
+router.get("/conversations", getConversationForSidebar);
 router.get("/:id", getMessage);
 router.post("/send/:id", upload.single("media"), sendMessage);
 

@@ -8,9 +8,8 @@ import path from "path";
 import job from "./lib/cron.js";
 import clerkWebhook from "./webhooks/clerk.webhook.js";
 import authRouter from "./routes/auth.route.js";
-import messageRouter from "./routes/message.route.js";
-import { app, server } from "./lib/socket.js";
 
+const app = express();
 const PORT = process.env.PORT;
 const CLIENT_URL = process.env.CLIENT_URL;
 
@@ -30,7 +29,7 @@ app.use(clerkMiddleware());
 app.get("/health", (req, res) => res.status(200).json({ ok: true }));
 
 app.use("/api/auth", authRouter);
-app.use("/api/message", messageRouter);
+app.use("/api/messages", messageRouter);
 
 // if the public directory existx, serve the statis file
 // this is production build
@@ -41,7 +40,7 @@ if (fs.existsSync(publicDir)) {
   });
 }
 
-server.listen(PORT, () => {
+app.listen(PORT, () => {
   connectDB();
   console.log(`server is up and running on port ${PORT}`);
   if (process.env.NODE_ENV === "production") {

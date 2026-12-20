@@ -59,14 +59,14 @@ export const useChatStore = create((set, get) => ({
     }
   },
   sendMessage: async (messageData) => {
-    const { selectedUser, message } = get();
+    const { selectedUser, messages } = get();
     if (!selectedUser) return false;
     try {
       const res = await axiosInstance.post(
         `/messages/send/${selectedUser._id}`,
         messageData,
       );
-      set({ message: [...message, res.data] });
+      set({ messages: [...messages, res.data] });
       get().getConversation();
       return true;
     } catch (error) {
@@ -82,22 +82,22 @@ export const useChatStore = create((set, get) => ({
     socket.on("newMessage", (newMessage) => {
       // if im not the receiver don't do anything just return
       if (String(newMessage.senderId) !== String(userId)) return;
-      set({ message: [...get().message, newMessage] });
+      set({ messages: [...get().messages, newMessage] });
     });
   },
   unsubscribeFromMessages: () => {
     const socket = useAuthStore.getState().socket;
-    socket.off("newMessage");
+    socket?.off("newMessage");
   },
   setSelectedUser: (selectedUser) => set({ selectedUser }),
   setActiveConversationId: (activeConversationId) => {
     set((state) => ({
       activeConversationId,
       selectedUser:
-        state.user.find((user) => user._id === activeConversationId) ||
+        state.users.find((user) => user._id === activeConversationId) ||
         state.conversations.find((user) => user._id === activeConversationId) ||
         null,
-      message: activeConversationId ? state.message : [],
+      messages: activeConversationId ? state.messages : [],
     }));
   },
   setSearchQuery: (searchQuery) => set({ searchQuery }),
@@ -106,13 +106,13 @@ export const useChatStore = create((set, get) => ({
   setSoundEnabled: (isSoundEnabled) => set({ isSoundEnabled }),
   sendTextMessage: async (conversationId) => {
     const messageText = get().composerText.trim();
-    if (!conversationId || messageText) return false;
+    if (!conversationId || !messageText) return false;
     return await get().sendMessage({ text: messageText });
   },
   sendMediaMessage: async ({ conversationId, file }) => {
     if (!conversationId || !file) return false;
     const formData = new FormData();
-    formData.append("medis", file);
+    formData.append("media", file);
     set({ isSendingMedia: true });
     try {
       return await get().sendMessage(formData);

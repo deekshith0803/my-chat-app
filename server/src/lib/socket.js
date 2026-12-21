@@ -5,9 +5,11 @@ import { Server } from "socket.io";
 const app = experss();
 const server = http.createServer(app);
 
-const allowedOrigin = process.env.CLIENT_URL;
+const allowedOrigin = process.env.CLIENT_URL?.replace(/\/+$/, "");
 
-const io = new Server(server, { cors: { origin: [allowedOrigin] } });
+const io = new Server(server, {
+  cors: { origin: allowedOrigin ? [allowedOrigin] : [], credentials: true },
+});
 
 const getReceiverSocketId = (userId) => {
   return userSocketMap[userId];

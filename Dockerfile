@@ -15,7 +15,7 @@ ENV VITE_CLERK_PUBLISHABLE_KEY=$VITE_CLERK_PUBLISHABLE_KEY
 RUN npm run build
 
 # --- Stage 2: build the API bundle ---
-# This server is ESM JavaScript, so npm run build copies src/ to dist/.
+# Compiles TypeScript from src/ to dist/.
 FROM node:22-bookworm-slim AS server-build
 WORKDIR /app
 COPY server/package.json server/package-lock.json ./

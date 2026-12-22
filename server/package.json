@@ -2,12 +2,13 @@
   "name": "server",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
-    "build": "rm -rf dist && cp -R src dist",
-    "dev": "node --watch src/index.js",
-    "start": "node src/index.js",
-    "db:seed": "node src/seeds/user.seeds.js"
+    "build": "rm -rf dist && tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "db:seed": "tsx src/seeds/user.seeds.ts"
   },
   "keywords": [],
   "author": "",
@@ -24,5 +25,13 @@
     "multer": "^2.5.0",
     "nodemon": "^3.1.14",
     "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   }
 }
